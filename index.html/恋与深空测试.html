@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恋与深空 - 深空人格测试 LADP</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 30%, #0d0d3b 60%, #15153f 100%);
+    color: #e0e0ff;
+    overflow-x: hidden;
+  }
+  .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+  .container { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 30px 20px; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.6s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .landing { text-align: center; padding: 40px 10px 30px; }
+  .landing .logo {
+    font-size: 2.5em; font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(135deg, #a8c0ff, #f0b4ff, #ffd6a8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .landing .sub-title { font-size: 1.05em; font-weight: 500; color: #d0d0ff; margin-bottom: 3px; }
+  .landing .sub { color: #7777aa; font-size: 0.88em; margin-bottom: 30px; font-weight: 300; letter-spacing: 1px; }
+  .char-row { display: flex; justify-content: center; gap: 14px; margin-bottom: 35px; flex-wrap: wrap; }
+  .char-chip {
+    padding: 14px 12px; border-radius: 14px; width: 140px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    backdrop-filter: blur(8px); transition: transform 0.3s;
+  }
+  .char-chip:hover { transform: translateY(-4px); }
+  .char-chip .c-icon { font-size: 1.8em; margin-bottom: 6px; }
+  .char-chip .c-name { font-weight: 600; font-size: 0.95em; margin-bottom: 2px; }
+  .char-chip .c-role { font-size: 0.72em; color: #8888bb; }
+  .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; text-align: left; }
+  .dim-card {
+    padding: 15px 14px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .dim-card .d-label { font-size: 0.72em; color: #6666aa; letter-spacing: 1px; margin-bottom: 3px; }
+  .dim-card .d-pair { font-size: 0.9em; font-weight: 500; }
+  .btn-primary {
+    display: inline-block; padding: 16px 50px; font-size: 1.1em; font-weight: 500;
+    color: #fff; background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+    border: none; border-radius: 50px; cursor: pointer; letter-spacing: 1px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 25px rgba(139,92,246,0.4);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  .btn-primary:hover { transform: scale(1.04); box-shadow: 0 6px 35px rgba(139,92,246,0.6); }
+  .landing-note { font-size: 0.82em; color: #6666aa; margin-bottom: 28px; line-height: 1.7; }
+  .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-text { font-size: 0.85em; color: #8888bb; }
+  .dim-indicator { font-size: 0.72em; color: #6666aa; letter-spacing: 1px; padding: 3px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); }
+  .progress-bar-bg { width: 100%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; margin-bottom: 25px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899); border-radius: 3px; transition: width 0.4s; }
+  .q-card {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 30px 26px; backdrop-filter: blur(12px);
+  }
+  .q-card h2 { font-size: 1.1em; font-weight: 500; margin-bottom: 22px; line-height: 1.7; color: #d0d0ff; }
+  .opts { display: flex; flex-direction: column; gap: 11px; }
+  .opt {
+    display: flex; align-items: center; gap: 13px;
+    padding: 15px 16px; font-size: 0.92em; font-family: 'Noto Sans SC', sans-serif;
+    color: #c0c0e8; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07); border-radius: 14px;
+    cursor: pointer; text-align: left; transition: all 0.22s; line-height: 1.55;
+  }
+  .opt:hover { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.3); color: #fff; transform: translateX(4px); }
+  .opt.sel { background: rgba(139,92,246,0.2); border-color: rgba(168,85,247,0.5); color: #fff; }
+  .opt-letter {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78em; font-weight: 700;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.22s;
+  }
+  .opt.sel .opt-letter { background: rgba(168,85,247,0.35); border-color: rgba(168,85,247,0.5); }
+  .result-wrap { animation: fadeIn 0.8s ease; }
+  .type-badge { text-align: center; margin-bottom: 28px; }
+  .type-code {
+    display: inline-block; font-size: 2.6em; font-weight: 900; letter-spacing: 6px;
+    padding: 8px 26px; border-radius: 16px; margin-bottom: 6px;
+  }
+  .type-label { font-size: 0.88em; color: #a0a0d0; letter-spacing: 2px; }
+  .result-card {
+    border-radius: 24px; padding: 38px 26px; text-align: center;
+    position: relative; overflow: hidden; margin-bottom: 18px;
+  }
+  .result-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.1); pointer-events: none;
+  }
+  .r-icon { font-size: 3.2em; margin-bottom: 6px; }
+  .r-name { font-size: 2em; font-weight: 700; margin-bottom: 2px; }
+  .r-identity { font-size: 0.82em; color: #a0a0d0; margin-bottom: 6px; }
+  .r-quote { font-size: 0.88em; font-weight: 300; margin-bottom: 20px; color: #b8b8d8; font-style: italic; }
+  .r-traits { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .r-tag { padding: 5px 13px; border-radius: 20px; font-size: 0.8em; font-weight: 500; }
+  .r-desc { font-size: 0.9em; line-height: 2; color: #c8c8ee; text-align: left; white-space: pre-line; }
+  .card-section {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 20px; padding: 26px 22px; margin-bottom: 18px;
+  }
+  .card-section h3 { font-size: 0.85em; color: #a0a0d0; letter-spacing: 2px; text-align: center; margin-bottom: 20px; }
+  .dim-row { margin-bottom: 18px; }
+  .dim-row:last-child { margin-bottom: 0; }
+  .dim-row-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .dim-row-header span { font-size: 0.83em; color: #9090b8; }
+  .dim-row-header .active-side { color: #fff; font-weight: 600; }
+  .dim-bar-bg { height: 10px; background: rgba(255,255,255,0.06); border-radius: 5px; position: relative; overflow: hidden; }
+  .dim-bar-fill { position: absolute; top: 0; height: 100%; border-radius: 5px; transition: width 1s ease 0.3s; }
+  .dim-bar-fill.left { left: 0; }
+  .dim-bar-fill.right { right: 0; }
+  .dim-pct { text-align: center; font-size: 0.73em; color: #7777aa; margin-top: 4px; }
+  .match-item { display: flex; align-items: center; gap: 11px; margin-bottom: 11px; }
+  .match-item:last-child { margin-bottom: 0; }
+  .match-name { width: 62px; font-size: 0.83em; text-align: right; flex-shrink: 0; }
+  .match-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .match-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease 0.3s; }
+  .match-pct { width: 40px; font-size: 0.78em; color: #9090b8; text-align: right; flex-shrink: 0; }
+  .btn-secondary {
+    display: inline-block; padding: 13px 36px; font-size: 0.93em;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: #fff; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 50px;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.14); transform: scale(1.03); }
+  .theme-xavier .type-code { background: rgba(100,130,255,0.15); color: #a8c0ff; }
+  .theme-xavier .r-name { color: #a8c0ff; }
+  .theme-xavier .result-card { background: linear-gradient(180deg, rgba(100,130,255,0.13) 0%, rgba(10,10,46,0.95) 100%); }
+  .theme-xavier .r-tag { background: rgba(100,130,255,0.13); color: #a8c0ff; border: 1px solid rgba(100,130,255,0.22); }
+  .theme-xavier .dim-bar-fill, .theme-xavier .match-bar-fill { background: linear-gradient(90deg, #4a6aff, #a8c0ff); }
+  .theme-zayne .type-code { background: rgba(80,200,200,0.13); color: #7edcdc; }
+  .theme-zayne .r-name { color: #7edcdc; }
+  .theme-zayne .result-card { background: linear-gradient(180deg, rgba(80,200,200,0.1) 0%, rgba(10,10,46,0.95) 100%); }
+  .theme-zayne .r-tag { background: rgba(80,200,200,0.1); color: #7edcdc; border: 1px solid rgba(80,200,200,0.22); }
+  .theme-zayne .dim-bar-fill, .theme-zayne .match-bar-fill { background: linear-gradient(90deg, #38a0a0, #7edcdc); }
+  .theme-rafayel .type-code { background: rgba(255,120,120,0.13); color: #ffa0a0; }
+  .theme-rafayel .r-name { color: #ffa0a0; }
+  .theme-rafayel .result-card { background: linear-gradient(180deg, rgba(255,120,120,0.1) 0%, rgba(10,10,46,0.95) 100%); }
+  .theme-rafayel .r-tag { background: rgba(255,120,120,0.1); color: #ffa0a0; border: 1px solid rgba(255,120,120,0.22); }
+  .theme-rafayel .dim-bar-fill, .theme-rafayel .match-bar-fill { background: linear-gradient(90deg, #ff5050, #ffa0a0); }
+  .theme-sylus .type-code { background: rgba(190,100,255,0.13); color: #d0a0ff; }
+  .theme-sylus .r-name { color: #d0a0ff; }
+  .theme-sylus .result-card { background: linear-gradient(180deg, rgba(190,100,255,0.1) 0%, rgba(10,10,46,0.95) 100%); }
+  .theme-sylus .r-tag { background: rgba(190,100,255,0.1); color: #d0a0ff; border: 1px solid rgba(190,100,255,0.22); }
+  .theme-sylus .dim-bar-fill, .theme-sylus .match-bar-fill { background: linear-gradient(90deg, #9040e0, #d0a0ff); }
+  .text-center { text-align: center; }
+  @media (max-width: 520px) {
+    .landing .logo { font-size: 2em; }
+    .dim-grid { grid-template-columns: 1fr; }
+    .char-row { gap: 10px; }
+    .char-chip { width: 120px; padding: 12px 10px; }
+    .q-card { padding: 22px 16px; }
+    .result-card { padding: 28px 16px; }
+    .type-code { font-size: 2.1em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="container">
+
+  <div class="page active" id="pageLanding">
+    <div class="landing">
+      <div class="logo">恋与深空</div>
+      <div class="sub-title">深空人格测试 LADP</div>
+      <div class="sub">Love And Deepspace Personality</div>
+
+      <div class="char-row">
+        <div class="char-chip" style="border-color:rgba(100,130,255,0.15);">
+          <div class="c-icon">&#9733;</div>
+          <div class="c-name" style="color:#a8c0ff;">沈星回</div>
+          <div class="c-role">光属性 / 深空猎人</div>
+        </div>
+        <div class="char-chip" style="border-color:rgba(80,200,200,0.15);">
+          <div class="c-icon">&#10052;</div>
+          <div class="c-name" style="color:#7edcdc;">黎深</div>
+          <div class="c-role">冰属性 / 心外科医生</div>
+        </div>
+        <div class="char-chip" style="border-color:rgba(255,120,120,0.15);">
+          <div class="c-icon">&#127912;</div>
+          <div class="c-name" style="color:#ffa0a0;">祁煜</div>
+          <div class="c-role">火属性 / 天才画家</div>
+        </div>
+        <div class="char-chip" style="border-color:rgba(190,100,255,0.15);">
+          <div class="c-icon">&#9830;</div>
+          <div class="c-name" style="color:#d0a0ff;">秦彻</div>
+          <div class="c-role">暗点首领 / 暗夜掠夺者</div>
+        </div>
+      </div>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <div class="d-label">DIMENSION I</div>
+          <div class="d-pair">内敛 <span style="color:#6482ff">I</span> vs 外放 <span style="color:#ec4899">E</span></div>
+        </div>
+        <div class="dim-card">
+          <div class="d-label">DIMENSION II</div>
+          <div class="d-pair">理性 <span style="color:#40a8a8">T</span> vs 感性 <span style="color:#f0b060">F</span></div>
+        </div>
+        <div class="dim-card">
+          <div class="d-label">DIMENSION III</div>
+          <div class="d-pair">隐忍 <span style="color:#60a0ff">G</span> vs 强势 <span style="color:#ff6060">D</span></div>
+        </div>
+        <div class="dim-card">
+          <div class="d-label">DIMENSION IV</div>
+          <div class="d-pair">克制 <span style="color:#8080cc">R</span> vs 热烈 <span style="color:#ff80a0">P</span></div>
+        </div>
+      </div>
+
+      <p class="landing-note">共 16 道深空情境题 &middot; 四维人格编码分析<br/>找到与你灵魂最契合的深空男主</p>
+      <button class="btn-primary" onclick="startQuiz()">开 始 测 试</button>
+    </div>
+  </div>
+
+  <div class="page" id="pageQuiz">
+    <div class="progress-info">
+      <span class="progress-text" id="pText"></span>
+      <span class="dim-indicator" id="dimInd"></span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="pBar"></div></div>
+    <div class="q-card">
+      <h2 id="qText"></h2>
+      <div class="opts" id="optsBox"></div>
+    </div>
+  </div>
+
+  <div class="page" id="pageResult">
+    <div class="result-wrap" id="resultWrap">
+      <div class="type-badge">
+        <div class="type-code" id="typeCode"></div>
+        <div class="type-label" id="typeLabel"></div>
+      </div>
+
+      <div class="result-card" id="rCard">
+        <div class="r-icon" id="rIcon"></div>
+        <div class="r-name" id="rName"></div>
+        <div class="r-identity" id="rIdentity"></div>
+        <div class="r-quote" id="rQuote"></div>
+        <div class="r-traits" id="rTraits"></div>
+        <div class="r-desc" id="rDesc"></div>
+      </div>
+
+      <div class="card-section" id="dimSection">
+        <h3>四 维 人 格 分 析</h3>
+      </div>
+
+      <div class="card-section" id="matchSection">
+        <h3>男 主 匹 配 度</h3>
+      </div>
+
+      <div class="text-center">
+        <button class="btn-secondary" onclick="restart()">再 测 一 次</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    dim: 0, dimName: "内敛 I / 外放 E",
+    q: "一群人在聚会，你最自然的状态是？",
+    opts: [
+      { text: "安静待在角落观察，只和熟悉的人交流几句", side: 0 },
+      { text: "自然地融入人群，在聊天中成为话题中心也不介意", side: 1 },
+    ]
+  },
+  {
+    dim: 0, dimName: "内敛 I / 外放 E",
+    q: "你对在意的人表达关心时，更倾向于？",
+    opts: [
+      { text: "用行动代替语言——悄悄帮她备好一切，但什么都不说", side: 0 },
+      { text: "直接说出来——\"天冷了别忘记加衣服\"", side: 1 },
+    ]
+  },
+  {
+    dim: 0, dimName: "内敛 I / 外放 E",
+    q: "获得了一个很棒的消息，你的第一反应是？",
+    opts: [
+      { text: "心里默默开心，可能过很久才会和人分享", side: 0 },
+      { text: "立刻想找人分享这份快乐！", side: 1 },
+    ]
+  },
+  {
+    dim: 0, dimName: "内敛 I / 外放 E",
+    q: "和重要的人产生误会时，你更可能？",
+    opts: [
+      { text: "把情绪消化在心里，选择沉默或冷处理", side: 0 },
+      { text: "有话直说，有什么矛盾当面解决", side: 1 },
+    ]
+  },
+  {
+    dim: 1, dimName: "理性 T / 感性 F",
+    q: "好朋友失恋了来找你倾诉，你会？",
+    opts: [
+      { text: "帮她冷静分析问题出在哪，给出实际的建议和解决方案", side: 0 },
+      { text: "先陪着她，什么建议都不急着给，让她知道有人在身边", side: 1 },
+    ]
+  },
+  {
+    dim: 1, dimName: "理性 T / 感性 F",
+    q: "做一个重要的人生决定，你更依赖？",
+    opts: [
+      { text: "数据和逻辑分析，把利弊条列清楚再做判断", side: 0 },
+      { text: "内心的直觉和感受——心之所向即是方向", side: 1 },
+    ]
+  },
+  {
+    dim: 1, dimName: "理性 T / 感性 F",
+    q: "看完一部电影，你首先关注的是？",
+    opts: [
+      { text: "故事逻辑是否自洽，人物动机是否合理", side: 0 },
+      { text: "有没有触动你的情感，是否与角色产生了共鸣", side: 1 },
+    ]
+  },
+  {
+    dim: 1, dimName: "理性 T / 感性 F",
+    q: "\"应该做的事\"和\"想做的事\"发生冲突时？",
+    opts: [
+      { text: "责任优先——计划和承诺不该因为情绪而改变", side: 0 },
+      { text: "跟着心走——人生苦短，不想总是委屈自己", side: 1 },
+    ]
+  },
+  {
+    dim: 2, dimName: "隐忍 G / 强势 D",
+    q: "在意的人被别人欺负了，你会？",
+    opts: [
+      { text: "暗中帮她解决问题，不让她知道过程有多难", side: 0 },
+      { text: "直接站出来替她摆平，让对方知道别再来找麻烦", side: 1 },
+    ]
+  },
+  {
+    dim: 2, dimName: "隐忍 G / 强势 D",
+    q: "被人严重误解了你的意图，你的反应是？",
+    opts: [
+      { text: "清者自清，不想浪费时间去解释", side: 0 },
+      { text: "用事实让对方闭嘴，我不会让人踩到头上", side: 1 },
+    ]
+  },
+  {
+    dim: 2, dimName: "隐忍 G / 强势 D",
+    q: "你更认同哪种保护方式？",
+    opts: [
+      { text: "站在她身后，默默支撑——她做什么我都守护", side: 0 },
+      { text: "走在她前面开路，替她挡掉所有风雨", side: 1 },
+    ]
+  },
+  {
+    dim: 2, dimName: "隐忍 G / 强势 D",
+    q: "面对不公平的待遇，你倾向于？",
+    opts: [
+      { text: "忍耐，寻找更合适的时机和方式去解决", side: 0 },
+      { text: "当场就表态——不公正的事我绝不会视而不见", side: 1 },
+    ]
+  },
+  {
+    dim: 3, dimName: "克制 R / 热烈 P",
+    q: "如果要向喜欢的人表白，你更可能说？",
+    opts: [
+      { text: "\"……早点休息。\"（转过身才发现自己心跳漏了一拍）", side: 0 },
+      { text: "\"从今天开始你只许看我一个人，听到没有！\"", side: 1 },
+    ]
+  },
+  {
+    dim: 3, dimName: "克制 R / 热烈 P",
+    q: "当强烈的情感涌上来时，你会？",
+    opts: [
+      { text: "深呼吸，先让自己冷静下来再决定怎么做", side: 0 },
+      { text: "全身心地投入这个情绪，管它呢先感受再说", side: 1 },
+    ]
+  },
+  {
+    dim: 3, dimName: "克制 R / 热烈 P",
+    q: "哪句话更接近你的爱情观？",
+    opts: [
+      { text: "\"喜欢是克制，是做了一万件事都悄悄不让你知道\"", side: 0 },
+      { text: "\"喜欢就要让全世界都知道，你是我的人\"", side: 1 },
+    ]
+  },
+  {
+    dim: 3, dimName: "克制 R / 热烈 P",
+    q: "吃醋的时候你通常会怎样？",
+    opts: [
+      { text: "表面不动声色，但之后会变得安静或有些冷淡", side: 0 },
+      { text: "醋意写满全脸，可能当场就表现出来了", side: 1 },
+    ]
+  },
+];
+
+const charProfiles = {
+  xavier:  { dims: [0.15, 0.35, 0.1, 0.1] },
+  zayne:   { dims: [0.25, 0.1, 0.2, 0.15] },
+  rafayel: { dims: [0.8, 0.85, 0.25, 0.9] },
+  sylus:   { dims: [0.75, 0.25, 0.95, 0.85] },
+};
+
+const charData = {
+  xavier: {
+    icon: "&#9733;", name: "沈星回", theme: "theme-xavier",
+    identity: "Evol属性：光 | 深空猎人 | 菲罗斯星王的继承人",
+    quote: "\"只要你平安，其他的都不重要。\"",
+    traits: ["温柔如星光", "沉默守护者", "天然呆反差", "光之猎人", "以身为盾"],
+    desc: `你的灵魂与沈星回最为契合——传说中的「光猎」，用光芒守护至暗时刻的人。
+
+【内敛 I】你不是不善言辞，而是觉得行动比语言更有重量。你会在她发现之前就把所有障碍悄悄扫清，天然呆的外表下藏着最可靠的灵魂。
+
+【感性 F】你对美好事物有着天然的感知力——一场星空、一次牵手，都能让你心里泛起涟漪。别人觉得你情绪平稳，其实你只是把所有波澜都藏在了眼底。
+
+【隐忍 G】作为曾经的首席圣剑骑士，你习惯了把所有伤痛扛在自己肩上。受了伤会笑着说"我没事"，因为比起自身的疼痛，你更害怕让在意的人担心。
+
+【克制 R】"喜欢"两个字在嘴边转了一千遍，说出口的是"路上小心"。但这份克制背后是跨越星辰的深情——一旦认定了，便愿意用光之Evol守护她的一切。`
+  },
+  zayne: {
+    icon: "&#10052;", name: "黎深", theme: "theme-zayne",
+    identity: "Evol属性：冰 | Akso医院心脏外科专家 | 天行大学医学博士",
+    quote: "\"作为你的医生，我不允许你再这样冒险了。\"",
+    traits: ["冰面下的温柔", "手术刀般精准", "话少但句句要害", "责任至上", "口嫌体正直"],
+    desc: `你的灵魂与黎深最为契合——临空中心医院最年轻的心脏外科专家，冷面之下藏着最滚烫的心。
+
+【内敛 I】你是社交场合里最安静的存在，不是不会说话，而是觉得废话没有意义。你的每句话都经过精密计算，像手术刀一样精准而有分量。
+
+【理性 T】面对任何问题，你的第一反应永远是分析而非感叹。你相信正确的方法比盲目的热情更有效——就像在手术台上，冷静才能救人。
+
+【隐忍 G】你为她做的所有事都不会主动提起。她永远不知道你查了多少文献、加了多少班，只为让她少走一段弯路。冰之Evol是你的能力，也是你保护方式的写照——冷静、精确、不动声色。
+
+【克制 R】"注意休息"是你能说出口最炽热的情话。但以为没人看到的时候，你会偷偷看向她的方向——那眼神里的温柔，连你自己都没有察觉。`
+  },
+  rafayel: {
+    icon: "&#127912;", name: "祁煜", theme: "theme-rafayel",
+    identity: "Evol属性：火 | 天才画家 | 年度最受玩家喜爱角色",
+    quote: "\"哼，谁说我在等你了……我只是刚好路过而已。\"",
+    traits: ["傲娇本娇", "才华横溢", "醋王认证", "浪漫成诗", "嘴硬心最软"],
+    desc: `你的灵魂与祁煜最为契合——拥有火之Evol的天才画家，用炽烈的色彩和情感拥抱世界。
+
+【外放 E】你是人群中最亮眼的存在——情绪写在脸上，快乐不藏着，生气也不掖着。有你在的地方永远不会冷场，你天生就是氛围的调色盘。
+
+【感性 F】一幅画、一段旋律、一个不经意的瞬间都能让你灵感迸发。你用感受力去拥抱世界，这赋予了你非凡的创造力——你笔下的每一幅画，都是情感的具象化。
+
+【隐忍 G】嘴上说着"谁管你啊"，身体却最诚实地冲在最前面。你的温柔藏在傲娇的外壳下——就像火焰，表面灼热，内核却是最纯粹的光。
+
+【热烈 P】喜欢一个人就要让她知道！你会吃醋、会闹别扭、会在她看向别人的时候拉过她的手说"看我"。你的爱像海浪，一浪高过一浪，永不退潮。`
+  },
+  sylus: {
+    icon: "&#9830;", name: "秦彻", theme: "theme-sylus",
+    identity: "暗点组织首领 | 黑皮红瞳 | 野性是骨骼，优雅是血液",
+    quote: "\"这世上没有我给不了你的东西。\"",
+    traits: ["暗夜王者", "运筹帷幄", "危险魅力", "护短到极致", "混蛋式温柔"],
+    desc: `你的灵魂与秦彻最为契合——临空市最危险的存在，神秘组织「暗点」的绝对掌权者，黑皮红瞳下藏着不可捉摸的深情。
+
+【外放 E】你的存在感不需要刻意营造——走进任何房间，所有目光都会自然聚焦于你。你行事极尽张扬，因为你有不容置疑的绝对实力来支撑这份气场。
+
+【理性 T】每一步都在你的算计之中。你不会被情绪左右判断，你的决策冷酷却精准。"野性是骨骼，优雅是血液"——你的理性是披着危险外衣的深谋远虑。
+
+【强势 D】你的守护方式不是默默站在身后，而是清除所有可能伤害她的人和事。最好的保护，是让威胁根本不敢靠近。在你的地盘上，规则由你来定。
+
+【热烈 P】虽然带着混蛋属性和孩子气，但你对在意之人的占有欲和保护欲是赤裸裸的。"我的人，谁也不准动"——这不是霸道，这是秦彻爱一个人的方式。`
+  },
+};
+
+const dimLabels = [
+  { left: "内敛 I", right: "外放 E", leftC: "#6482ff", rightC: "#ec4899" },
+  { left: "理性 T", right: "感性 F", leftC: "#40a8a8", rightC: "#f0b060" },
+  { left: "隐忍 G", right: "强势 D", leftC: "#60a0ff", rightC: "#ff6060" },
+  { left: "克制 R", right: "热烈 P", leftC: "#8080cc", rightC: "#ff80a0" },
+];
+
+let curQ = 0;
+let dimScores = [[0,0],[0,0],[0,0],[0,0]];
+
+!function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2.5+0.5;
+    s.style.width=sz+'px'; s.style.height=sz+'px';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--dur',(Math.random()*3+2)+'s');
+    s.style.animationDelay=Math.random()*3+'s';
+    c.appendChild(s);
+  }
+}();
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function startQuiz(){
+  curQ=0; dimScores=[[0,0],[0,0],[0,0],[0,0]];
+  showPage('pageQuiz'); renderQ();
+}
+function restart(){ showPage('pageLanding'); }
+
+function renderQ(){
+  const q=questions[curQ];
+  document.getElementById('pText').textContent=`${curQ+1} / ${questions.length}`;
+  document.getElementById('dimInd').textContent=q.dimName;
+  document.getElementById('pBar').style.width=(curQ/questions.length*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  const box=document.getElementById('optsBox'); box.innerHTML='';
+  ['A','B'].forEach((letter,i)=>{
+    const btn=document.createElement('button'); btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${letter}</span><span>${q.opts[i].text}</span>`;
+    btn.onclick=()=>pick(i); box.appendChild(btn);
+  });
+}
+
+function pick(i){
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>{b.classList.remove('sel');b.style.pointerEvents='none';});
+  btns[i].classList.add('sel');
+  const q=questions[curQ];
+  dimScores[q.dim][q.opts[i].side]++;
+  setTimeout(()=>{
+    curQ++;
+    if(curQ<questions.length) renderQ(); else calcResult();
+  },380);
+}
+
+function calcResult(){
+  const dimRatios = dimScores.map(([l,r])=> r/(l+r));
+  const L='ITGR', R='EFDP';
+  let code='';
+  for(let i=0;i<4;i++) code += dimRatios[i]>=0.5 ? R[i] : L[i];
+
+  const matches={};
+  for(const [key,prof] of Object.entries(charProfiles)){
+    let dist2=0;
+    for(let i=0;i<4;i++){
+      const d = dimRatios[i]-prof.dims[i];
+      dist2 += d*d;
+    }
+    matches[key] = Math.max(0, 1 - Math.sqrt(dist2)/2);
+  }
+
+  const total = Object.values(matches).reduce((a,b)=>a+b,0);
+  const matchPct = {};
+  for(const k in matches) matchPct[k] = Math.round(matches[k]/total*100);
+
+  let best='',bestScore=-1;
+  for(const [k,v] of Object.entries(matches)){
+    if(v>bestScore){bestScore=v;best=k;}
+  }
+
+  const ch=charData[best];
+  const wrap=document.getElementById('resultWrap');
+  wrap.className='result-wrap '+ch.theme;
+
+  document.getElementById('typeCode').textContent=code;
+
+  const leftNames=['内敛','理性','隐忍','克制'], rightNames=['外放','感性','强势','热烈'];
+  document.getElementById('typeLabel').textContent=
+    dimRatios.map((r,i)=>r>=0.5?rightNames[i]:leftNames[i]).join(' / ');
+
+  document.getElementById('rIcon').innerHTML=ch.icon;
+  document.getElementById('rName').textContent=ch.name;
+  document.getElementById('rIdentity').textContent=ch.identity;
+  document.getElementById('rQuote').textContent=ch.quote;
+  document.getElementById('rDesc').textContent=ch.desc;
+
+  const traitsEl=document.getElementById('rTraits'); traitsEl.innerHTML='';
+  ch.traits.forEach(t=>{
+    const tag=document.createElement('span'); tag.className='r-tag'; tag.textContent=t;
+    traitsEl.appendChild(tag);
+  });
+
+  const dimSec=document.getElementById('dimSection');
+  dimSec.innerHTML='<h3>四 维 人 格 分 析</h3>';
+  for(let i=0;i<4;i++){
+    const leftPct=Math.round((1-dimRatios[i])*100), rightPct=100-leftPct;
+    const isLeft=leftPct>=rightPct;
+    const row=document.createElement('div'); row.className='dim-row';
+    row.innerHTML=`
+      <div class="dim-row-header">
+        <span class="${isLeft?'active-side':''}">${dimLabels[i].left}</span>
+        <span class="${!isLeft?'active-side':''}">${dimLabels[i].right}</span>
+      </div>
+      <div class="dim-bar-bg">
+        <div class="dim-bar-fill ${isLeft?'left':'right'}" style="width:0%;background:${isLeft?dimLabels[i].leftC:dimLabels[i].rightC};"></div>
+      </div>
+      <div class="dim-pct">${Math.max(leftPct,rightPct)}%</div>`;
+    dimSec.appendChild(row);
+    setTimeout(()=>{row.querySelector('.dim-bar-fill').style.width=Math.max(leftPct,rightPct)+'%';},100);
+  }
+
+  const matchSec=document.getElementById('matchSection');
+  matchSec.innerHTML='<h3>男 主 匹 配 度</h3>';
+  const nameMap={xavier:'沈星回',zayne:'黎深',rafayel:'祁煜',sylus:'秦彻'};
+  const colorMap={xavier:'#6482ff',zayne:'#40a8a8',rafayel:'#ff6060',sylus:'#a050e0'};
+  Object.entries(matchPct).sort((a,b)=>b[1]-a[1]).forEach(([key,pct])=>{
+    const item=document.createElement('div'); item.className='match-item';
+    item.innerHTML=`
+      <span class="match-name">${nameMap[key]}</span>
+      <div class="match-bar-bg"><div class="match-bar-fill" style="width:0%;background:${colorMap[key]};"></div></div>
+      <span class="match-pct">${pct}%</span>`;
+    matchSec.appendChild(item);
+    setTimeout(()=>{item.querySelector('.match-bar-fill').style.width=pct+'%';},200);
+  });
+
+  showPage('pageResult');
+}
+</script>
+</body>
+</html>
